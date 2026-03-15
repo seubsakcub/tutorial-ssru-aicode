@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php:*)",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/php install.php 2>&1 | sed 's/<[^>]*>//g' | tr -s ' \\\\n' | head -20)",
+      "Read(//Applications/XAMPP/xamppfiles/bin/**)",
+      "Read(//Applications/XAMPP/**)",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/php-8.0.12 install.php 2>&1 | sed 's/<[^>]*>//g')",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/php-8.0.12 install.php 2>&1 | sed 's/<[^>]*>//g' | grep -E '\\(✅|❌|Error|Success|admin\\)' | head -20)",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/php-8.0.12 install.php 2>&1 | grep -v '<' | grep -v '>' | grep -v 'body\\\\|style\\\\|class\\\\|background\\\\|overflow\\\\|padding\\\\|margin\\\\|border\\\\|color\\\\|text\\\\|font\\\\|display\\\\|min-height\\\\|max-width\\\\|align\\\\|width\\\\|height\\\\|shadow\\\\|radius' 2>&1)",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/php-8.0.12 install.php 2>&1 | python3 -c \"import sys,re; print\\(re.sub\\('<[^>]+>','',sys.stdin.read\\(\\)\\)\\)\" | grep -v '^\\\\s*$')",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/mysql -u root -e \"USE ssru_students; SHOW TABLES; SELECT COUNT\\(*\\) as faculties FROM faculties; SELECT COUNT\\(*\\) as departments FROM departments; SELECT username, fullname, role FROM admins;\" 2>&1)",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/php-8.0.12 -r \"echo password_hash\\('admin1234', PASSWORD_DEFAULT\\);\")",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/mysql -u root ssru_students -e \"UPDATE admins SET password = '\\\\$2y\\\\$10\\\\$lyXuVPk3qX1Y4KtrYT3a0e33q4/.SKSpuy6qxT/en.VVVBnv9z7qS' WHERE username = 'admin'; SELECT username, LEFT\\(password,20\\) as pw_preview FROM admins;\")",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/php-8.0.12 -r \"\n\\\\$hash = '\\\\$2y\\\\$10\\\\$lyXuVPk3qX1Y4KtrYT3a0e33q4/.SKSpuy6qxT/en.VVVBnv9z7qS';\nvar_dump\\(password_verify\\('admin1234', \\\\$hash\\)\\);\n\")",
+      "Bash(tail:*)",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/mysql -u root ssru_students -e \"DESCRIBE students;\")",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/mysql -u root ssru_students -e \"SELECT COUNT\\(*\\) as total FROM students;\")",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/mysql -u root ssru_students << 'SQL'\nALTER TABLE students\n  RENAME COLUMN student_code  TO student_id,\n  RENAME COLUMN prefix_th     TO prefix,\n  RENAME COLUMN firstname_th  TO firstname,\n  RENAME COLUMN lastname_th   TO lastname,\n  RENAME COLUMN study_year    TO year_of_study;\nSELECT 'OK' as result;\nSQL)",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/mysql -u root ssru_students << 'SQL'\nALTER TABLE students\n  CHANGE COLUMN student_code   student_id     VARCHAR\\(20\\)  NOT NULL,\n  CHANGE COLUMN prefix_th      prefix         ENUM\\('นาย','นาง','นางสาว'\\) DEFAULT 'นาย',\n  CHANGE COLUMN firstname_th   firstname      VARCHAR\\(100\\) NOT NULL,\n  CHANGE COLUMN lastname_th    lastname       VARCHAR\\(100\\) NOT NULL,\n  CHANGE COLUMN study_year     year_of_study  TINYINT\\(4\\)   DEFAULT 1;\nSELECT 'ALTER OK' as result;\nSQL)",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/mysql -u root ssru_students << 'SQL'\n-- อัปเดต status ที่ไม่ตรงกับโค้ดก่อน\nUPDATE students SET status = 'inactive' WHERE status IN \\('leave','resigned'\\);\n\n-- แก้ ENUM ให้ตรงกับโค้ด\nALTER TABLE students\n  CHANGE COLUMN status status ENUM\\('active','inactive','graduated','suspended'\\) NOT NULL DEFAULT 'active';\n\nSELECT 'Status ENUM OK' as result;\nSQL)",
+      "Bash(\\\\\n  /Applications/XAMPP/xamppfiles/bin/php-8.0.12 -r \"\n  \\\\$_GET['action'] = 'list';\n  \\\\$_SERVER['REQUEST_METHOD'] = 'GET';\n  ob_start\\(\\);\n  require 'config/database.php';\n  \\\\$db = getDB\\(\\);\n  \\\\$stmt = \\\\$db->query\\('SELECT s.id, s.student_id, s.firstname FROM students s LIMIT 3'\\);\n  print_r\\(\\\\$stmt->fetchAll\\(\\)\\);\n  \")",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/mysql -u root ssru_students -e \"\nALTER TABLE students\n  MODIFY COLUMN admission_year SMALLINT\\(6\\) DEFAULT NULL;\nSELECT 'OK' as result;\")",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/mysql -u root ssru_students -e \"\nSELECT COLUMN_NAME, DATA_TYPE, IS_NULLABLE, COLUMN_DEFAULT\nFROM information_schema.COLUMNS\nWHERE TABLE_SCHEMA = 'ssru_students' AND TABLE_NAME = 'students'\nAND IS_NULLABLE = 'NO' AND COLUMN_NAME NOT IN \\('id','firstname','lastname','created_at','updated_at','status'\\);\")",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/php-8.0.12 -r \"\nrequire 'config/database.php';\n\\\\$db = getDB\\(\\);\n\\\\$stmt = \\\\$db->prepare\\(\\\\\"INSERT INTO students\n  \\(student_id, prefix, firstname, lastname, faculty_id, department_id,\n   year_of_study, admission_year, gender, email, phone, address, gpa, status, note\\)\n  VALUES \\(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?\\)\\\\\"\\);\n\\\\$stmt->execute\\([\n  'TEST001','นาย','ทดสอบ','ระบบ', null, null,\n  1, null, 'male', null, null, null, 0.00, 'active', null\n]\\);\necho 'Insert OK, id=' . \\\\$db->lastInsertId\\(\\);\n\" 2>&1)",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/mysql -u root ssru_students -e \"DELETE FROM students WHERE student_id='TEST001';\")",
+      "Bash(chmod:*)",
+      "Bash(for f:*)",
+      "Bash(/Applications/XAMPP/xamppfiles/bin/php-8.0.12 -l /Applications/XAMPP/xamppfiles/htdocs/ssru-1569-2/dashboard.php 2>&1\n/Applications/XAMPP/xamppfiles/bin/php-8.0.12 -l /Applications/XAMPP/xamppfiles/htdocs/ssru-1569-2/students.php 2>&1)",
+      "Bash(mkdir:*)"
+    ]
+  }
+}
